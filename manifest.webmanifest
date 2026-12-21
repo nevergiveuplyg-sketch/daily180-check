@@ -1,1 +1,1 @@
-{"name":"日课连接测试","short_name":"连接测试","start_url":"./","display":"standalone","scope":"./"}
+{"name":"双语日课","short_name":"双语日课","lang":"zh-CN","start_url":"./","scope":"./","display":"standalone","theme_color":"#123f38","background_color":"#f6f7f2","icons":[{"src":"./icon.png","type":"image/png","sizes":"512x512"}]}

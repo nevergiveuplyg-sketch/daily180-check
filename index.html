@@ -1,11 +1,92 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16483e"><link rel="manifest" href="./manifest.webmanifest"><title>双语日课 · 连接测试</title>
-<style>body{font:17px/1.65 system-ui;background:#f1f6f3;color:#17453f;margin:6vh auto;padding:18px;max-width:490px}main{background:white;border-radius:24px;padding:24px}h1{font-size:26px;margin:4px 0 24px}p{display:flex;justify-content:space-between;border-bottom:1px solid #dae9df;padding-bottom:12px}small{color:#536d66}button{border:none;background:#16594b;color:white;border-radius:12px;font:inherit;padding:12px;width:100%;margin:22px 0}</style>
-<main><small>双语日课　/　访问测试</small><h1>手机连接检查</h1><p>页面加载<b>成功</b></p><p>本机存储<b id="disk">检查中</b></p><p>离线缓存<b id="cacheResult">检查中</b></p><p>启动方式<b id="mode"></b></p>
-<div>等缓存就绪后，打开飞行模式并关闭 Wi-Fi，再刷新页面。如果仍看到这里，说明离线打开成功。测试后请恢复网络。</div>
-<button onclick="location.reload()">刷新测试页</button><small>本页不收集学习记录，不发送测试结果。主机服务可能记录正常访问日志。</small></main>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta name="theme-color" content="#123f38"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="双语日课"><title>双语日课 · 英韩学习工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#203933;font:16px/1.65 system-ui,"Microsoft Yahei",sans-serif}header{background:white;border-bottom:1px solid #dee5df}main,header>div{max-width:1120px;padding:0 24px;margin:auto}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{min-height:76px;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:1px}.logo{display:inline-block;background:#186454;color:white;border-radius:10px;padding:2px 8px;margin-right:10px}button,input,textarea,select{font:inherit;color:inherit;border-radius:10px;padding:10px 15px;border:1px solid #dce5dd;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}.primary,.active{background:#186454;color:white;border-color:transparent}nav{gap:3px}nav button{border:none;padding:8px 14px}nav .active,.tag{background:#e3f1e9;color:#16604f}.tag{font-size:13px;padding:4px 10px;border-radius:30px}main{padding-top:28px;padding-bottom:60px}.hero{background:#123f38;color:white;position:relative;overflow:hidden;border-radius:22px;padding:31px 34px;margin-bottom:22px}.hero svg{position:absolute;right:0;bottom:0;height:100%;max-width:65%}.hero div{position:relative}.hero p{color:#dae8df;margin:6px 0 20px}.hero button{background:#ffda89;border:none;padding:11px 22px}.cap{color:#ffda89;font-size:13px;letter-spacing:2px;font-weight:700}h1,h2,h3,p{margin:0 0 12px}h1{font-size:32px;margin:9px 0 0}h2{font-size:19px}h3{font-size:16px}article{padding:24px;background:white;border:1px solid #e1e7df;border-radius:18px;min-width:0;overflow-wrap:anywhere}section{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.between{justify-content:space-between}.muted,small,footer{color:#63776f;font-size:14px}footer{margin-top:20px;text-align:center}.task{display:flex;align-items:center;gap:13px;border-top:1px solid #eef0eb;padding:15px 0;cursor:pointer}.task input{width:20px;height:20px;accent-color:#186454;flex:none}.task small{margin-left:auto}.done{color:#71847b;text-decoration:line-through}progress{width:100%;height:9px;accent-color:#218469;margin:10px 0 18px}textarea{width:100%;resize:vertical}input[type=number]{width:92px}summary{cursor:pointer;font-weight:600}details{padding:12px 0}dialog{border:0;border-radius:18px;padding:24px;width:min(92vw,540px);color:inherit}dialog::backdrop{background:#0b292788}.big{font-size:30px;font-weight:bold}.quiz button{font-size:23px;min-width:65px}.center{text-align:center;padding:30px 8px}.hint{padding:14px;background:#f4f6ef;border-radius:10px;margin:12px 0}.error{color:#aa4020}button:disabled{opacity:.45}#warn{background:#fff0d6;text-align:center}
+@media(max-width:780px){section{grid-template-columns:1fr}header>div,main{padding:14px}nav{order:3;width:100%;justify-content:space-between}nav button{padding:7px;font-size:14px}.hero{padding:22px}.hero svg{opacity:.35;max-width:100%}h1{font-size:25px}article{padding:18px}.task{gap:6px;font-size:14px}.task small{font-size:12px}.brand{font-size:17px}}
+</style>
+<header><div><div class="brand"><span class="logo">Aa</span>双语日课</div><nav id="nav"></nav><button onclick="share()">复制续课摘要 ↗</button></div></header><div id="warn"></div><main><div class="row between" style="margin-bottom:12px"><small id="network" role="status">正在准备离线课程…</small><button onclick="fileInput.click()">导入备份</button></div><div id="app"></div>
+<footer>仅本机保存，无自动同步。导入将替换当前记录 · 换设备或清理缓存前请导出备份<br><button onclick="backup()">导出备份</button> <button onclick="fileInput.click()">导入 JSON</button><input hidden type="file" id="fileInput" accept=".json"></footer></main>
+<dialog id="modal"><h2 id="titleText"></h2><textarea id="copyText" rows="11" readonly></textarea><div class="row"><button class="primary" onclick="copyNow(this)">复制文字</button><button onclick="modal.close()">关闭</button></div></dialog>
 <script>
-mode.textContent=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'主屏幕应用':'浏览器'
-try{localStorage.setItem('daily-check','ok');disk.textContent=localStorage.getItem('daily-check')==='ok'?'可用':'受限';localStorage.removeItem('daily-check')}catch{disk.textContent='受限'}
-async function test(){try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;cacheResult.textContent='已就绪'}catch{cacheResult.textContent='暂不可用'}}
-test()
+const key='daily180-public-v2',esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const seed=[]
+const starter=[['早上好。','Good morning.'],['明天见。','See you tomorrow.'],['孩子','아이'],['黄瓜','오이']]
+let s={version:2,day:1,days:{},q:0,tries:0,review:{},extra:starter,profile:"",voice:false,pron:false},page=0,chosen=[],revealed=false
+function warn(){document.getElementById('warn').textContent='浏览器无法保存，请在离开前导出备份。'}
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{warn()}}
+const cards=()=>seed.concat(s.extra),due=()=>cards().map((_,i)=>i).filter(i=>(s.review[i]?.due||0)<=Date.now()).sort((a,b)=>(s.review[a]?.due||0)-(s.review[b]?.due||0))
+const tasks=()=>s.day===1?['英语书面摸底','记录小组背词进度','韩语字母组合 · 5 题','辨认六个元音并拼读','下班后练习韩语发音']:['英语背词与复习','英语精听跟读','英语情景口语','韩语系统课与复习','韩语拼读与造句']
+function day(){return s.days[s.day]??={checks:[],words:0,note:'',next:''}}
+const art=`<svg viewBox="0 0 590 260" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><linearGradient id="fade"><stop stop-color="#123f38"/><stop offset=".7" stop-color="#123f38" stop-opacity="0"/></linearGradient></defs><circle fill="#ffd78b" cx="420" cy="99" r="51"/><path fill="#508677" d="M0 209Q165 142 260 91L385 155 524 60 590 105V260H0"/><path fill="#77a694" d="M0 208L186 131 332 180 590 110V260H0"/><path fill="#295e54" d="M0 174Q127 93 346 197L590 238V260H0"/><path fill="#173e38" d="M60 260Q413 231 590 149V260"/><path stroke="#fce4ae" fill="none" stroke-width="2" d="M300 65l9 5 9-6m15-21 7 4 7-5"/><g fill="#123f38"><path d="M462 192l17-35 16 35h-12v25h-7v-25M508 187l22-66 22 66h-18v22h-8v-22"/></g><path fill="url(#fade)" d="M0 0H590V260H0z"/></svg>`
+function go(p){page=p;chosen=[];revealed=false;render();scrollTo(0,0)}
+const questions=[['ㄱ + ㅏ',['고','가','기'],[1]],['ㄴ + ㅜ',['나','너','누'],[2]],['ㅁ + ㅣ',['미','마','무'],[0]],['고',['ㄱ + ㅏ','ㄱ + ㅗ','ㄴ + ㅗ'],[1]],['哪些元音写在辅音下方？',['ㅏ','ㅗ','ㅜ','ㅣ','ㅡ','ㅓ'],[1,2,4]]]
+function render(){
+nav.innerHTML=['今日学习','韩语课堂','复习卡','成长记录'].map((t,i)=>`<button class="${page===i?'active':''}" onclick="go(${i})">${t}</button>`).join('')
+let d=day(),n=d.checks.filter(Boolean).length,k=s.q<5&&s.day===1
+if(page===0)app.innerHTML=`<div class="hero">${art}<div><span class="cap">DAY ${String(s.day).padStart(2,'0')} / 180　 ·　 EN + KO</span><h1>${k?'韩语入门 · 字母组合':s.day===1?'韩语入门 · 六个元音':'继续今天的学习'}</h1><p>${k?'第 1 课　·　已通过 '+s.q+' / 5 题　·　无需麦克风':s.day===1?'练习辨认与拼读，下班后再跟读。':'每日目标 60 分钟　·　每周第 7 天复习测试'}</p><button onclick="go(${k||s.day===1?1:2})">${k||s.day===1?'继续上课':'开始复习'}　→</button></div></div>
+<section><article><div class="row between"><b style="font-size:20px">今日任务</b><span class="tag">${n} / 5 已完成</span></div><progress value="${n}" max="5"></progress>
+${tasks().map((t,i)=>`<label class="task"><input type="checkbox" ${d.checks[i]?'checked':''} ${s.day===1&&[1,2].includes(i)?'disabled':''} onchange="day().checks[${i}]=this.checked;if(s.day===1&&${i}===4)s.pron=this.checked;save();render()"><span class="${d.checks[i]?'done':''}">${t}</span><small>${(s.day===1?['书面','50 词','文字','文字','跟读']:['15 分钟','8 分钟','7 分钟','20 分钟','10 分钟'])[i]}</small></label>`).join('')}
+<div class="hint row">今日背词 <input aria-label="背词量" type="number" min="0" max="9999" value="${d.words}" oninput="day().words=Math.min(9999,Math.max(0,Math.floor(+this.value)));day().checks[${s.day===1?1:0}]=day().words>=50;save()" onchange="let i=s.day===1?1:0;let el=document.querySelectorAll('.task input')[i];el.checked=day().checks[i];el.nextElementSibling.classList.toggle('done',el.checked);let n=day().checks.filter(Boolean).length;document.querySelector('progress').value=n;document.querySelector('article .tag').textContent=n+' / 5 已完成';this.value=day().words"> / 50 <button onclick="groupText()">打卡文案</button></div>
+${s.day%7===0||s.day%30===0?'<p>今天安排阶段复测，请在学习笔记记录成绩和薄弱点。</p>':''}
+<button onclick="go(3)">记录学习心得与下一步 →</button></article>
+<div class="stack"><article><div class="row between"><h2>间隔复习</h2><span class="tag">中 → 英 / 韩</span></div><span class="big">${due().length}</span> 张待练 <small>含新卡</small><p class="muted">先尝试回忆，再翻看答案。每次练 5 张即可。</p><button class="primary" onclick="go(2)">复习词卡 →</button></article><article><h2>学习档案</h2><p class="muted">${esc(s.profile||'在成长记录里填写学习目标和起点，或从备份导入。')}</p><label><input type="checkbox" ${s.voice?'checked':''} onchange="s.voice=this.checked;save()"> 已完成英语听说测试</label></article></div></section>`
+if(page===1)lesson()
+if(page===2)review()
+if(page===3)journal()
+save()}
+function lesson(){
+let q=questions[s.q]
+app.innerHTML=`<section><article class="quiz"><span class="tag">第 1 课 · ${q?'第 '+(s.q+1)+' / 5 题':'组合练习已通过'}</span>${q?`<div class="center"><p>${s.q===4?'多选':s.q===3?'拆分下面的音节':'选择正确的组合'}</p><h1>${q[0]}</h1><br><div class="row" style="justify-content:center">${q[1].map((a,i)=>`<button onclick="pick(${i},this)">${a}</button>`).join('')}</div></div><p id="feedback" aria-live="polite"></p><button class="primary" style="font-size:16px" onclick="checkQuiz()">提交答案</button>`:`<h2>六个元音 · 读一读</h2><p>ㅇ 放在开头时不发音。先辨认音节，再展开核对。</p>${['아 a','어 eo','오 o','우 u','으 eu','이 i'].map(a=>`<details><summary>${a[0]}</summary>${a.slice(2)} · 元音 ${'ㅏㅓㅗㅜㅡㅣ'['아어오우으이'.indexOf(a[0])]}</details>`).join('')}<p>试读 아이（孩子）和 오이（黄瓜）。罗马字仅辅助认读，实际发音请对照原声。</p><button onclick="s.days[1].checks[3]=true;save();go(0)">完成认读</button>`}</article><article><h2>拼读提示</h2><p>竖向元音放在辅音右边。</p><h2>ㅏ　ㅓ　ㅣ</h2><p>横向元音放在辅音下方。</p><h2>ㅗ　ㅜ　ㅡ</h2><div class="hint">例　ㄴ + ㅏ → 나<br>例　ㅁ + ㅗ → 모</div><small>已答错 ${s.tries} 次 · 仅记录认读，发音需另测。</small></article></section>`}
+function pick(i,b){if(s.q!==4){chosen=[];document.querySelectorAll('.quiz .active').forEach(x=>x.classList.remove('active'))}chosen=chosen.includes(i)?chosen.filter(x=>x!==i):chosen.concat(i);b.classList.toggle('active',chosen.includes(i))}
+function checkQuiz(){if(!chosen.length){feedback.textContent='请先选择答案。';return}if(chosen.sort().join()!=questions[s.q][2].join()){s.tries++;save();feedback.textContent='再试一次，注意元音的方向和辅音的形状。';return}s.q++;if(s.q===5)s.days[1].checks[2]=true;go(1)}
+function review(){
+let i=due()[0],c=cards()[i]
+app.innerHTML=`<section><article><span class="tag">待练 ${due().length} / ${cards().length}</span><div class="center">${c?`<h2>${esc(c[0])}</h2>${revealed?`<h2>${esc(c[1])}</h2><button onclick="rate(${i},false)">没记住 · 10 分钟后</button> <button class="primary" onclick="rate(${i},true)">记住了</button>`:'<button class="primary" onclick="revealed=true;review()">查看答案</button>'}`:'当前没有到期卡片。<button onclick="review()">刷新</button>'}</div><small>答对后依次间隔 1、3、7、14、30、60 天。忘记后重新开始。</small></article><article><h2>添加个人词卡</h2><form class="stack" onsubmit="event.preventDefault();if(front.value.trim()&&back.value.trim()){s.extra.push([front.value.trim(),back.value.trim()]);save();go(2)}"><input id="front" required placeholder="中文提示"><input id="back" required placeholder="英语或韩语表达"><button>加入复习</button></form><details><summary>全部词卡 · ${cards().length}</summary>${cards().map(([a,b])=>`<p>${esc(a)}<br><b>${esc(b)}</b></p>`).join('')}</details><button onclick="anki()">导出 Anki 文本</button></article></section>`}
+function rate(i,ok){let level=ok?Math.min(6,(s.review[i]?.level||0)+1):0;s.review[i]={level,due:Date.now()+(ok?[1,3,7,14,30,60][level-1]*86400000:600000)};revealed=false;save();review()}
+function journal(){
+let d=day()
+app.innerHTML=`<section><article><div class="row between"><h2>Day ${s.day} · 学习笔记</h2><button onclick="share()">续课摘要</button></div><p>记录今天的错题、掌握情况或测试成绩</p><textarea maxlength="1200" rows="5" oninput="day().note=this.value;save()">${esc(d.note)}</textarea><p>下一次从哪里继续？</p><textarea rows="2" maxlength="400" oninput="day().next=this.value;save()">${esc(d.next)}</textarea><div class="row"><button onclick="changeDay(-1)" ${s.day===1?'disabled':''}>上一天</button><button class="primary" onclick="changeDay(1)" ${s.day===180?'disabled':''}>进入下一天 →</button></div><small>手动切换学习日，笔记自动保存。第 2 天起提供通用任务清单，课程内容可写入笔记。</small></article><article><h2>学习历史</h2>${Object.keys(s.days).reverse().map(n=>`<details><summary>Day ${n}　·　${s.days[n].checks.filter(Boolean).length}/5 项　·　${s.days[n].words} 词</summary><p>${esc(s.days[n].note)}</p>下次　${esc(s.days[n].next)}</details>`).join('')}<hr><h3>长期目标与测评</h3><textarea rows="5" maxlength="600" placeholder="填写起点与练习重点" oninput="s.profile=this.value;save()">${esc(s.profile||'')}</textarea></article></section>`}
+function changeDay(delta){s.day+=delta;go(0)}
+function popup(title,value){titleText.textContent=title;copyText.value=value;modal.showModal();copyText.select()}
+async function copyNow(btn){try{await navigator.clipboard.writeText(copyText.value);btn.textContent='已复制';setTimeout(()=>btn.textContent='复制文字',1500)}catch{copyText.select();btn.textContent='请手动复制选中文字'}}
+function groupText(){popup('小组打卡 · 请核对实际数量',`英语学习 Day ${s.day}｜今日背词 ${day().words} / 50，${day().words>=50?'已达标':'继续努力'}`)}
+function share(){
+let d=day(),prior=s.days[s.day-1],weak=cards().filter((_,i)=>s.review[i]?.level===0).slice(0,6)
+popup('复制到新对话继续学习',`请担任我的英韩双语私教，继续第 ${s.day}/180 天。每天 60 分钟，每周第七天复测，每30天评估。目标为生活交流。白天文字练习，下班可用麦克风。逐题互动、直接纠错，课后给出简短记录。
+${s.profile||""} 英语听说测试${s.voice?'已完成':'待做'}。
+韩语零基础，第一课字母组合已通过${s.q}/5题，累计错${s.tries}次。六元音认读${s.days[1].checks[3]?'已完成':'待练'}，发音练习${s.pron?'已完成':'待练'}。
+今日完成：${tasks().filter((_,i)=>d.checks[i]).join('、')||'暂无'}。背词${d.words}/50。待练卡含新卡${due().length}张。近期遗忘：${weak.map(c=>c[1]).join('、')||'暂无记录'}。
+上次笔记：${prior?.note||'无'} ${prior?.next||''}
+本次笔记：${d.note||'无'}
+下一步：${d.next||prior?.next||(s.q<5?'继续韩语组合第'+(s.q+1)+'题，题目为 '+questions[s.q][0]+'，选项 '+questions[s.q][1].join('、'):!s.days[1].checks[3]?'辨认 아 어 오 우 으 이':'根据薄弱项安排下一课')}。`)}
+function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function backup(){download('双语日课-Day'+s.day+'.json',JSON.stringify(s))}
+function anki(){download('双语词卡.txt','#separator:tab\n#html:false\n'+cards().map(c=>c.map(v=>v.replace(/[\t\n\r]/g,' ')).join('\t')).join('\n'))}
+fileInput.onchange=async function(){
+if(!this.files[0])return
+try{
+let x=JSON.parse(await this.files[0].text()),int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max,str=t=>typeof t==='string',obj=v=>v&&Object.getPrototypeOf(v)===Object.prototype
+if(!obj(x)||![1,2].includes(x.version)||!int(x.day,180)||!x.day||!int(x.q,5)||!int(x.tries,1e8)||!obj(x.days)||!x.days[1]||!x.days[x.day]||!Object.entries(x.days).every(([n,d])=>/^[1-9]\d{0,2}$/.test(n)&&+n<=180&&Array.isArray(d.checks)&&d.checks.length<=5&&d.checks.every(v=>v===null||typeof v==='boolean')&&int(d.words,9999)&&str(d.note)&&str(d.next))||!obj(x.review)||!Object.values(x.review).every(r=>int(r.level,6)&&int(r.due,1e15))||!Array.isArray(x.extra)||!x.extra.every(c=>Array.isArray(c)&&c.length===2&&c.every(str)))throw Error()
+if(x.version===1){
+ x.version=2
+ if(s.baseCount===28)x.extra=s.extra.slice(0,28).concat(x.extra)
+ else{x.review=Object.fromEntries(Object.entries(x.review).filter(([n])=>+n>=28).map(([n,v])=>[+n-28,v]));alert('旧版备份未包含原始词库，仅恢复日程和自加卡。若有初始档案，请先导入它。')}
+ x.profile=s.profile||'';x.baseCount=s.baseCount||0
+}
+if(!str(x.profile)||!int(x.baseCount||0,28))throw Error()
+if(confirm('用第 ' +x.day+' 天备份覆盖本浏览器的记录？请先确保本地进度已备份。')){s=x;save();go(0)}
+}catch{alert('无法读取此备份，请使用工作台导出的 JSON。')}finally{this.value=''}}
+render()
+async function offline(){
+const el=document.getElementById('network')
+try{
+ const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+ await navigator.serviceWorker.ready
+ const cache=await caches.open('daily180-work-v2')
+ if(!await cache.match('./')){el.textContent='正在更新，请联网刷新';return}
+ el.textContent='仅本机 · 离线已就绪'
+}catch{el.textContent='离线缓存不可用，请保持联网'}
+}
+navigator.serviceWorker?.addEventListener('controllerchange',offline)
+offline()
 </script></html>
