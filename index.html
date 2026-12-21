@@ -3,9 +3,33 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#203933;font:16px/1.65 system-ui,"Microsoft Yahei",sans-serif}header{background:white;border-bottom:1px solid #dee5df}main,header>div{max-width:1120px;padding:0 24px;margin:auto}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{min-height:76px;justify-content:space-between}.brand{font-size:20px;font-weight:800;letter-spacing:1px}.logo{display:inline-block;background:#186454;color:white;border-radius:10px;padding:2px 8px;margin-right:10px}button,input,textarea,select{font:inherit;color:inherit;border-radius:10px;padding:10px 15px;border:1px solid #dce5dd;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}.primary,.active{background:#186454;color:white;border-color:transparent}nav{gap:3px}nav button{border:none;padding:8px 14px}nav .active,.tag{background:#e3f1e9;color:#16604f}.tag{font-size:13px;padding:4px 10px;border-radius:30px}main{padding-top:28px;padding-bottom:60px}.hero{background:#123f38;color:white;position:relative;overflow:hidden;border-radius:22px;padding:31px 34px;margin-bottom:22px}.hero svg{position:absolute;right:0;bottom:0;height:100%;max-width:65%}.hero div{position:relative}.hero p{color:#dae8df;margin:6px 0 20px}.hero button{background:#ffda89;border:none;padding:11px 22px}.cap{color:#ffda89;font-size:13px;letter-spacing:2px;font-weight:700}h1,h2,h3,p{margin:0 0 12px}h1{font-size:32px;margin:9px 0 0}h2{font-size:19px}h3{font-size:16px}article{padding:24px;background:white;border:1px solid #e1e7df;border-radius:18px;min-width:0;overflow-wrap:anywhere}section{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.between{justify-content:space-between}.muted,small,footer{color:#63776f;font-size:14px}footer{margin-top:20px;text-align:center}.task{display:flex;align-items:center;gap:13px;border-top:1px solid #eef0eb;padding:15px 0;cursor:pointer}.task input{width:20px;height:20px;accent-color:#186454;flex:none}.task small{margin-left:auto}.done{color:#71847b;text-decoration:line-through}progress{width:100%;height:9px;accent-color:#218469;margin:10px 0 18px}textarea{width:100%;resize:vertical}input[type=number]{width:92px}summary{cursor:pointer;font-weight:600}details{padding:12px 0}dialog{border:0;border-radius:18px;padding:24px;width:min(92vw,540px);color:inherit}dialog::backdrop{background:#0b292788}.big{font-size:30px;font-weight:bold}.quiz button{font-size:23px;min-width:65px}.center{text-align:center;padding:30px 8px}.hint{padding:14px;background:#f4f6ef;border-radius:10px;margin:12px 0}.error{color:#aa4020}button:disabled{opacity:.45}#warn{background:#fff0d6;text-align:center}
 @media(max-width:780px){section{grid-template-columns:1fr}header>div,main{padding:14px}nav{order:3;width:100%;justify-content:space-between}nav button{padding:7px;font-size:14px}.hero{padding:22px}.hero svg{opacity:.35;max-width:100%}h1{font-size:25px}article{padding:18px}.task{gap:6px;font-size:14px}.task small{font-size:12px}.brand{font-size:17px}}
 </style>
-<header><div><div class="brand"><span class="logo">Aa</span>双语日课</div><nav id="nav"></nav><button onclick="share()">复制续课摘要 ↗</button></div></header><div id="warn"></div><main><div class="row between" style="margin-bottom:12px"><small id="network" role="status">正在准备离线课程…</small><button onclick="fileInput.click()">导入备份</button></div><div id="app"></div>
-<footer>仅本机保存，无自动同步。导入将替换当前记录 · 换设备或清理缓存前请导出备份<br><button onclick="backup()">导出备份</button> <button onclick="fileInput.click()">导入 JSON</button><input hidden type="file" id="fileInput" accept=".json"></footer></main>
+<header><div><div class="brand"><span class="logo">Aa</span>双语日课</div><nav id="nav"></nav><button onclick="share()">复制续课摘要 ↗</button></div></header><div id="warn"></div><main><div class="row between" style="margin-bottom:12px"><small id="network" role="status">正在准备离线课程…</small><button id="syncBtn" onclick="cloud.show()">同步设置</button><button onclick="fileInput.click()">导入备份</button></div><div id="app"></div>
+<footer>默认本机保存。启用同步后，导入也会同步到云端 · 换设备或清理缓存前请导出备份<br><button onclick="backup()">导出备份</button> <button onclick="fileInput.click()">导入 JSON</button><input hidden type="file" id="fileInput" accept=".json"></footer></main>
 <dialog id="modal"><h2 id="titleText"></h2><textarea id="copyText" rows="11" readonly></textarea><div class="row"><button class="primary" onclick="copyNow(this)">复制文字</button><button onclick="modal.close()">关闭</button></div></dialog>
+<dialog id="syncDialog">
+<div class="row between"><h2>跨设备同步</h2><button onclick="syncDialog.close()">关闭</button></div>
+<p id="syncMsg" class="hint" role="status">当前仅保存在本机。连接后先核对两端进度。</p>
+<div id="loginBox">
+<p>使用你自己的 Supabase 项目。首次连接需先在项目中启用同步表和邮箱账户。</p>
+<form onsubmit="cloud.login(event)">
+<details id="setup"><summary>首次配置 · 项目连接</summary>
+<label>项目 ID（20 位）<input id="ref" autocapitalize="none" autocomplete="off"></label>
+<label>公开密钥<input id="pub" placeholder="sb_publishable_…" autocomplete="off"></label>
+<small>只填写自己项目的公开密钥。不要填写数据库密码或管理员密钥。</small></details>
+<label>工作台邮箱<input id="mail" type="email" required autocomplete="username"></label>
+<label>工作台密码<input id="pwd" type="password" required autocomplete="current-password"></label>
+<p class="muted">仅在可信设备登录。不要使用 GitHub 或数据库的密码。学习记录会保存在本地，退出后仍可查看。</p>
+<button class="primary">登录并检查记录</button></form></div>
+<div id="actions" hidden><p id="account"></p>
+<div id="choice" hidden><p id="compare"></p>
+<div class="row"><button onclick="backup()">备份本机</button><button id="remoteBackup" onclick="cloud.remoteBackup()">备份云端</button>
+<button class="primary" onclick="cloud.choose('upload')">使用本机记录</button>
+<button id="pull" onclick="cloud.choose('download')">使用云端记录</button></div><hr></div>
+<p class="muted">启用后会同步全部学习记录。联网时，打开工作台自动检查更新。换设备前请确认已同步。</p>
+<div class="row"><button onclick="cloud.run('refresh')">检查云端</button><button onclick="cloud.logout()">退出登录</button></div></div>
+<details><summary>恢复记录</summary><button onclick="cloud.previous()">下载上次替换前的副本</button></details></dialog>
+<style>#syncDialog input{display:block;width:100%;margin:5px 0 15px}#syncDialog{overflow-wrap:anywhere}#syncBtn{color:#11594a}#syncDialog{max-height:88vh}</style>
+<script src="./auth.js"></script>
 <script>
 const key='daily180-public-v2',esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const seed=[]
@@ -13,7 +37,7 @@ const starter=[['早上好。','Good morning.'],['明天见。','See you tomorro
 let s={version:2,day:1,days:{},q:0,tries:0,review:{},extra:starter,profile:"",voice:false,pron:false},page=0,chosen=[],revealed=false
 function warn(){document.getElementById('warn').textContent='浏览器无法保存，请在离开前导出备份。'}
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{warn()}
-function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{warn()}}
+function save(){cloud.saveLocal()}
 const cards=()=>seed.concat(s.extra),due=()=>cards().map((_,i)=>i).filter(i=>(s.review[i]?.due||0)<=Date.now()).sort((a,b)=>(s.review[a]?.due||0)-(s.review[b]?.due||0))
 const tasks=()=>s.day===1?['英语书面摸底','记录小组背词进度','韩语字母组合 · 5 题','辨认六个元音并拼读','下班后练习韩语发音']:['英语背词与复习','英语精听跟读','英语情景口语','韩语系统课与复习','韩语拼读与造句']
 function day(){return s.days[s.day]??={checks:[],words:0,note:'',next:''}}
@@ -62,10 +86,8 @@ ${s.profile||""} 英语听说测试${s.voice?'已完成':'待做'}。
 function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function backup(){download('双语日课-Day'+s.day+'.json',JSON.stringify(s))}
 function anki(){download('双语词卡.txt','#separator:tab\n#html:false\n'+cards().map(c=>c.map(v=>v.replace(/[\t\n\r]/g,' ')).join('\t')).join('\n'))}
-fileInput.onchange=async function(){
-if(!this.files[0])return
-try{
-let x=JSON.parse(await this.files[0].text()),int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max,str=t=>typeof t==='string',obj=v=>v&&Object.getPrototypeOf(v)===Object.prototype
+function parseRecord(raw){
+let x=JSON.parse(raw),int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max,str=t=>typeof t==='string',obj=v=>v&&Object.getPrototypeOf(v)===Object.prototype
 if(!obj(x)||![1,2].includes(x.version)||!int(x.day,180)||!x.day||!int(x.q,5)||!int(x.tries,1e8)||!obj(x.days)||!x.days[1]||!x.days[x.day]||!Object.entries(x.days).every(([n,d])=>/^[1-9]\d{0,2}$/.test(n)&&+n<=180&&Array.isArray(d.checks)&&d.checks.length<=5&&d.checks.every(v=>v===null||typeof v==='boolean')&&int(d.words,9999)&&str(d.note)&&str(d.next))||!obj(x.review)||!Object.values(x.review).every(r=>int(r.level,6)&&int(r.due,1e15))||!Array.isArray(x.extra)||!x.extra.every(c=>Array.isArray(c)&&c.length===2&&c.every(str)))throw Error()
 if(x.version===1){
  x.version=2
@@ -74,17 +96,23 @@ if(x.version===1){
  x.profile=s.profile||'';x.baseCount=s.baseCount||0
 }
 if(!str(x.profile)||!int(x.baseCount||0,28))throw Error()
-if(confirm('用第 ' +x.day+' 天备份覆盖本浏览器的记录？请先确保本地进度已备份。')){s=x;save();go(0)}
+return x}
+fileInput.onchange=async function(){
+if(!this.files[0])return
+try{
+let x=parseRecord(await this.files[0].text())
+if(confirm('用第 ' +x.day+' 天备份覆盖本浏览器的记录？开启同步时此操作也会更新云端。请先确保本地进度已备份。')){s=x;save();go(0)}
 }catch{alert('无法读取此备份，请使用工作台导出的 JSON。')}finally{this.value=''}}
-render()
+</script><script src="./sync.js"></script><script>
+render();cloud.init()
 async function offline(){
 const el=document.getElementById('network')
 try{
  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
  await navigator.serviceWorker.ready
- const cache=await caches.open('daily180-work-v2')
+ const cache=await caches.open('daily180-work-v3')
  if(!await cache.match('./')){el.textContent='正在更新，请联网刷新';return}
- el.textContent='仅本机 · 离线已就绪'
+ el.textContent='离线已就绪'
 }catch{el.textContent='离线缓存不可用，请保持联网'}
 }
 navigator.serviceWorker?.addEventListener('controllerchange',offline)

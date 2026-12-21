@@ -1,12 +1,12 @@
-const key='daily180-work-v2'
-const files=['./','./icon.png','./manifest.webmanifest']
+const key='daily180-work-v3'
+const files=['./','./icon.png','./sync.js','./auth.js','./manifest.webmanifest']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(key)
  await cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- await caches.delete('daily180-check-v1')
+ await caches.delete('daily180-work-v2')
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
