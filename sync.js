@@ -17,8 +17,24 @@ const cloud=(()=>{
    if(owner&&!paused){status('待同步');clearTimeout(timer);timer=setTimeout(run,1000)}
   }catch{paused=true;warn();status('保存失败')}
  }
+ id('pairFile').onchange=async function(){
+  if(!this.files[0])return
+  try{
+   if(this.files[0].size>2048)throw Error()
+   const x=JSON.parse(await this.files[0].text())
+   if(x.type!=='daily180-link'||typeof x.ref!=='string'||typeof x.pub!=='string'||!/^[a-z0-9]{20}$/.test(x.ref)||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(x.pub))throw Error()
+   if(config&&(x.ref!==config.ref||x.pub!==config.pub)){
+    id('pairHint').textContent='已配置其他项目。请核对来源后再手动切换。';return
+   }
+   id('pwd').value=''
+   id('ref').value=x.ref;id('pub').value=x.pub
+   id('setup').open=false
+   id('pairHint').textContent='已填入项目 '+x.ref+'。请核对编号后登录。'
+  }catch{id('pairHint').textContent='请选择 Daily180-connect.json，学习备份请从首页导入。'}
+  finally{this.value=''}
+ }
  function init(){
-  if(!config){id("setup").open=true;return}
+  if(!config)return
   id('ref').value=config.ref;id('pub').value=config.pub
   const url='https://'+config.ref+'.supabase.co'
   client=new DailyAuth({url:url+'/auth/v1',headers:{apikey:config.pub},storageKey:key+'-session-'+config.ref,detectSessionInUrl:false,persistSession:true,autoRefreshToken:true})

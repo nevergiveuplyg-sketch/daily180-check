@@ -10,9 +10,9 @@
 <div class="row between"><h2>跨设备同步</h2><button onclick="syncDialog.close()">关闭</button></div>
 <p id="syncMsg" class="hint" role="status">当前仅保存在本机。连接后先核对两端进度。</p>
 <div id="loginBox">
-<p>使用你自己的 Supabase 项目。首次连接需先在项目中启用同步表和邮箱账户。</p>
+<p>首次使用时，请导入自己的连接文件，再输入工作台专用账户。此操作不会替换学习记录。</p><button onclick="document.getElementById('pairFile').click()">导入连接文件</button><input hidden type="file" id="pairFile" accept=".json,application/json" style="display:none"><p id="pairHint" class="muted" role="status"></p>
 <form onsubmit="cloud.login(event)">
-<details id="setup"><summary>首次配置 · 项目连接</summary>
+<details id="setup"><summary>手动配置 · 项目连接</summary>
 <label>项目 ID（20 位）<input id="ref" autocapitalize="none" autocomplete="off"></label>
 <label>公开密钥<input id="pub" placeholder="sb_publishable_…" autocomplete="off"></label>
 <small>只填写自己项目的公开密钥。不要填写数据库密码或管理员密钥。</small></details>
@@ -103,14 +103,14 @@ try{
 let x=parseRecord(await this.files[0].text())
 if(confirm('用第 ' +x.day+' 天备份覆盖本浏览器的记录？开启同步时此操作也会更新云端。请先确保本地进度已备份。')){s=x;save();go(0)}
 }catch{alert('无法读取此备份，请使用工作台导出的 JSON。')}finally{this.value=''}}
-</script><script src="./sync.js"></script><script>
+</script><script src="./sync.js?v=4"></script><script>
 render();cloud.init()
 async function offline(){
 const el=document.getElementById('network')
 try{
  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
  await navigator.serviceWorker.ready
- const cache=await caches.open('daily180-work-v3')
+ const cache=await caches.open('daily180-work-v4')
  if(!await cache.match('./')){el.textContent='正在更新，请联网刷新';return}
  el.textContent='离线已就绪'
 }catch{el.textContent='离线缓存不可用，请保持联网'}
