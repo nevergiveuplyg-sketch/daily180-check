@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16483e"><link rel="manifest" href="./manifest.webmanifest"><title>双语日课 · 连接测试</title>
+<style>body{font:17px/1.65 system-ui;background:#f1f6f3;color:#17453f;margin:6vh auto;padding:18px;max-width:490px}main{background:white;border-radius:24px;padding:24px}h1{font-size:26px;margin:4px 0 24px}p{display:flex;justify-content:space-between;border-bottom:1px solid #dae9df;padding-bottom:12px}small{color:#536d66}button{border:none;background:#16594b;color:white;border-radius:12px;font:inherit;padding:12px;width:100%;margin:22px 0}</style>
+<main><small>双语日课　/　访问测试</small><h1>手机连接检查</h1><p>页面加载<b>成功</b></p><p>本机存储<b id="disk">检查中</b></p><p>离线缓存<b id="cacheResult">检查中</b></p><p>启动方式<b id="mode"></b></p>
+<div>等缓存就绪后，打开飞行模式并关闭 Wi-Fi，再刷新页面。如果仍看到这里，说明离线打开成功。测试后请恢复网络。</div>
+<button onclick="location.reload()">刷新测试页</button><small>本页不收集学习记录，不发送测试结果。主机服务可能记录正常访问日志。</small></main>
+<script>
+mode.textContent=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'主屏幕应用':'浏览器'
+try{localStorage.setItem('daily-check','ok');disk.textContent=localStorage.getItem('daily-check')==='ok'?'可用':'受限';localStorage.removeItem('daily-check')}catch{disk.textContent='受限'}
+async function test(){try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;cacheResult.textContent='已就绪'}catch{cacheResult.textContent='暂不可用'}}
+test()
+</script></html>
